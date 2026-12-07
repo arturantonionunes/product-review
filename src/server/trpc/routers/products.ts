@@ -9,9 +9,10 @@ import {
 import { getSupabase } from "@/server/supabase";
 import { publicProcedure, router } from "../init";
 
-// `score` is never selected: it is not part of the public Product shape.
+// `score` and `asin` are never selected: they are not part of the public
+// Product shape.
 const PRODUCT_COLUMNS =
-  "id, name, description, image_url, external_link, created_at";
+  "id, name, description, image_url, external_link, price, original_price, price_updated_at, created_at";
 
 type ProductRow = {
   id: string;
@@ -19,8 +20,18 @@ type ProductRow = {
   description: string | null;
   image_url: string;
   external_link: string;
+  // numeric columns: PostgREST may send them as numbers or as strings.
+  price: number | string | null;
+  original_price: number | string | null;
+  price_updated_at: string | null;
   created_at: string;
 };
+
+function toPrice(value: number | string | null): number | null {
+  if (value === null) return null;
+  const price = Number(value);
+  return Number.isFinite(price) ? price : null;
+}
 
 function toProduct(row: ProductRow): Product {
   return {
@@ -29,6 +40,9 @@ function toProduct(row: ProductRow): Product {
     description: row.description,
     imageUrl: row.image_url,
     externalLink: row.external_link,
+    price: toPrice(row.price),
+    originalPrice: toPrice(row.original_price),
+    priceUpdatedAt: row.price_updated_at,
     createdAt: row.created_at,
   };
 }

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sync:deals": "bun scripts/sync-amazon-deals.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

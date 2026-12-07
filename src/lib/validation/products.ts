@@ -8,6 +8,12 @@ export type Product = {
   description: string | null;
   imageUrl: string;
   externalLink: string;
+  // Set only for products imported from the Amazon deals page
+  // (scripts/sync-amazon-deals.ts); null for products created through the API.
+  price: number | null;
+  // The "De:" price, only when higher than `price`.
+  originalPrice: number | null;
+  priceUpdatedAt: string | null; // ISO 8601
   createdAt: string; // ISO 8601
 };
 

@@ -1,0 +1,50 @@
+name: Sincronizar ofertas da Amazon
+
+on:
+  schedule:
+    # Todo dia às 12:00 UTC (09:00 em Brasília).
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Só testar: buscar as ofertas sem gravar no banco"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-amazon-deals
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Buscar e gravar ofertas
+        run: bun run sync:deals
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Agendado não tem inputs: fica vazio e grava normalmente.
+          DRY_RUN: ${{ inputs.dry_run }}
+          DEBUG_HTML_PATH: ${{ runner.temp }}/amazon-deals.html
+
+      # Se a Amazon devolver captcha ou outra página, guarda a resposta para
+      # investigar (aba Summary da execução, seção Artifacts).
+      - name: Guardar resposta da Amazon
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amazon-deals-response
+          path: ${{ runner.temp }}/amazon-deals.html
+          if-no-files-found: ignore
+          retention-days: 7

@@ -3,6 +3,7 @@
 import { ImageOffIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ProductPrice } from "@/components/product-price";
 import type { Product } from "@/lib/validation/products";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -47,6 +48,13 @@ export function ProductCard({ product }: { product: Product }) {
           <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
+        ) : null}
+        {product.price !== null ? (
+          <ProductPrice
+            price={product.price}
+            originalPrice={product.originalPrice}
+            className="mt-auto pt-2"
+          />
         ) : null}
       </div>
     </article>

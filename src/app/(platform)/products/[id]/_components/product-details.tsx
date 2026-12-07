@@ -1,9 +1,20 @@
 import { cn } from "cn";
 import { ExternalLinkIcon } from "lucide-react";
+import { ProductPrice } from "@/components/product-price";
 import { buttonVariants } from "@/components/ui/button";
 import type { Product } from "@/lib/validation/products";
 import { ProductImage } from "./product-image";
 import { SURFACE } from "./skeletons";
+
+// The server runs in UTC; the date is shown in Brazilian time.
+const priceDateFormat = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "long",
+  timeZone: "America/Sao_Paulo",
+});
+
+function formatPriceDate(iso: string): string {
+  return priceDateFormat.format(new Date(iso));
+}
 
 // Only http(s) links are rendered, so a stored "javascript:" URL can never
 // become a clickable link.
@@ -32,6 +43,22 @@ export function ProductDetails({ product }: { product: Product }) {
           <p className="mt-3 max-w-[65ch] text-[0.9375rem] leading-relaxed whitespace-pre-line text-pretty text-muted-foreground">
             {description}
           </p>
+        ) : null}
+
+        {product.price !== null ? (
+          <div className="mt-5">
+            <ProductPrice
+              price={product.price}
+              originalPrice={product.originalPrice}
+              size="lg"
+            />
+            {product.priceUpdatedAt ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Preço consultado em {formatPriceDate(product.priceUpdatedAt)}.
+                Pode ter mudado desde então.
+              </p>
+            ) : null}
+          </div>
         ) : null}
 
         {link ? (

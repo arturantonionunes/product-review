@@ -29,6 +29,7 @@ Vercel: Host of server (API) and client (SPA)
 
 ## Automation
 N8N: Build Automated Workflows
+GitHub Actions: daily import of the Amazon deals into `products` (`.github/workflows/sync-amazon-deals.yml` runs `bun run sync:deals`, see `scripts/sync-amazon-deals.ts`)
 
 ## Tooling
 Bun: Package manager

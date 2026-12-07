@@ -25,6 +25,7 @@ import {
   type Feedback,
   type FeedbacksResponse,
 } from "@/lib/validation/feedbacks";
+import { aiSummaryQueryKey } from "../_lib/ai-summary";
 import {
   type FeedbackRequestError,
   feedbacksQueryKey,
@@ -70,6 +71,11 @@ export function FeedbackForm({
       } else {
         void queryClient.invalidateQueries({ queryKey });
       }
+      // The AI summary no longer covers every feedback: fetching it again
+      // makes the API rewrite it with this one included.
+      void queryClient.invalidateQueries({
+        queryKey: aiSummaryQueryKey(productId),
+      });
       toast.success(message);
       form.reset();
     },

@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AiSummarySkeleton } from "./ai-summary-card";
 
 // Placeholders shaped like the real sections, so streaming the content in
 // does not shift the layout. No hooks: usable from server and client.
@@ -103,6 +104,7 @@ export function ProductPageSkeleton() {
       <div aria-hidden="true" className={PAGE_GRID}>
         <ProductDetailsSkeleton />
         <div className="flex flex-col gap-6">
+          <AiSummarySkeleton />
           <FeedbackListSkeleton />
           <FeedbackComposerSkeleton />
         </div>

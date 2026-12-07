@@ -17,7 +17,7 @@ We will going to use the follow main libraries:
 - Typescript: Mostly to development Language Typing
 - Next.js: Framework to build and manage APIs 
 - bcryptjs: Salt + Hash password generation
-- Mastra.ai: Build and customization of internal agents
+- Mastra.ai: Build and customization of internal agents (`src/mastra/`: the feedback summary agent, on Gemini's free tier)
 - TRPC: Endpoint management and validation
 
 ## Database

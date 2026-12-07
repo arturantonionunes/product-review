@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
+import { AiSummaryCard } from "./_components/ai-summary-card";
 import { FeedbackComposer } from "./_components/feedback-composer";
 import { FeedbackList } from "./_components/feedback-list";
 import { ProductDetails } from "./_components/product-details";
@@ -12,7 +13,11 @@ import {
   ProductPageSkeleton,
 } from "./_components/skeletons";
 import { COMPOSER_ID } from "./_lib/feedbacks";
-import { getInitialFeedbacks, getProduct } from "./_lib/get-product";
+import {
+  getInitialAiSummary,
+  getInitialFeedbacks,
+  getProduct,
+} from "./_lib/get-product";
 
 type ProductPageProps = {
   params: Promise<{ id: string }>;
@@ -62,9 +67,10 @@ export default function ProductPage({ params }: ProductPageProps) {
 
 async function ProductContent({ params }: ProductPageProps) {
   const { id } = await params;
-  const [product, feedbacks] = await Promise.all([
+  const [product, feedbacks, aiSummary] = await Promise.all([
     getProduct(id),
     getInitialFeedbacks(id),
+    getInitialAiSummary(id),
   ]);
   if (!product) {
     notFound();
@@ -75,6 +81,12 @@ async function ProductContent({ params }: ProductPageProps) {
       <ProductDetails product={product} />
 
       <div className="flex flex-col gap-6">
+        {/* Between the product and the feedbacks: first in this column, and
+            right after the product on narrow screens. */}
+        <AiSummaryCard
+          productId={product.id}
+          initialData={aiSummary ?? undefined}
+        />
         <FeedbackList
           productId={product.id}
           initialData={feedbacks ?? undefined}
